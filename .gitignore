@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv/
+venv/
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
+staticfiles/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+.DS_Store
+
+# Personal notes & research (kept local, not pushed)
+discussion.md
+research.md
+tomato_story.txt

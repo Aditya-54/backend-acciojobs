@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tomato
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tomato"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_EVAL_HOOKS: "true"
+      PAYMENT_WEBHOOK_SECRET: whsec_aiopen_r2_test
+      START_DISPATCH_WORKER_IN_PROCESS: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  dispatch-worker:
+    build: .
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+      PAYMENT_WEBHOOK_SECRET: whsec_aiopen_r2_test
+    command: ["python", "manage.py", "run_dispatch_worker"]
+    depends_on:
+      api:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
