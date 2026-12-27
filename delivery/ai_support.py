@@ -233,9 +233,10 @@ def _try_llm_grounded_answer(
     openai_key = getattr(settings, "OPENAI_API_KEY", "")
     if openai_key:
         try:
+            base_url = getattr(settings, "OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
             with httpx.Client(timeout=timeout) as client:
                 resp = client.post(
-                    "https://api.openai.com/v1/chat/completions",
+                    f"{base_url}/chat/completions",
                     headers={"Authorization": f"Bearer {openai_key}"},
                     json={
                         "model": getattr(settings, "OPENAI_MODEL", "gpt-4o-mini"),

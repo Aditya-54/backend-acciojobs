@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: tomato-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ready
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: "whsec_aiopen_r2_test"
+      - key: START_DISPATCH_WORKER_IN_PROCESS
+        value: "true"
+      - key: DISPATCH_WORKER_POLL_INTERVAL
+        value: "1.0"
+      # Set these from Neon (PostgreSQL) & Upstash (Redis) in the Render dashboard
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      # Optional free LLM key for /api/support/ask (falls back to grounded tool responder if unset)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-2.0-flash"
+      # Or use any OpenAI-compatible free API (e.g. Groq: https://api.groq.com/openai/v1)
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: "https://api.openai.com/v1"
+      - key: OPENAI_MODEL
+        value: "gpt-4o-mini"
