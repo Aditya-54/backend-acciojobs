@@ -8,6 +8,8 @@ A lean, concurrency-safe backend engine for a single-city food delivery platform
 
 Built with **Django 5.2 + DRF + ASGI (Uvicorn)**, **PostgreSQL**, **Redis**, **Transactional Outbox**, **atomic fencing-token dispatch**, **coalesced SSE live tracking with 2-leg ETA**, **HMAC-verified idempotent payment webhooks**, and **grounded tool-calling AI support**.
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for deep-dive module boundaries, DB invariants, locking protocol, and scaling design.
+
 ---
 
 ## Architecture Diagrams
